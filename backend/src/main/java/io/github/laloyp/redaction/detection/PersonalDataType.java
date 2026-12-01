@@ -1,5 +1,8 @@
 package io.github.laloyp.redaction.detection;
 
 public enum PersonalDataType {
-    IBAN
+    IBAN,
+    NIR,
+    CARD,
+    SIRET
 }

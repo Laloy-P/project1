@@ -1,6 +1,7 @@
 package io.github.laloyp.redaction.detection;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import java.util.List;
 
@@ -48,13 +49,106 @@ class DetectionEngineTest {
     }
 
     @ParameterizedTest(name = "{0}")
+    @CsvSource(delimiter = '|', quoteCharacter = '"', textBlock = """
+            # reason                  | text                                  | type  | start | end | Partially Masked Value
+            NIR                       | NIR 185057800608491 fin               | NIR   | 4     | 19  | 1••••••••••••••
+            NIR spaced                | n° 1 85 05 78 006 084 91.             | NIR   | 3     | 24  | 1 •• •• •• ••• ••• ••
+            NIR born in Corse-du-Sud  | NIR 1 85 05 2A 006 084 35 fin         | NIR   | 4     | 25  | 1 •• •• •• ••• ••• ••
+            NIR born in Haute-Corse   | (290112B12345655)                     | NIR   | 1     | 16  | 2••••••••••••••
+            Visa, 16 digits           | CB 4111111111111111 fin               | CARD  | 3     | 19  | ••••••••••••1111
+            Visa, 13 digits           | CB 4222222222222 fin                  | CARD  | 3     | 16  | •••••••••2222
+            Visa, 19 digits           | CB 4123456789012345677 fin            | CARD  | 3     | 22  | •••••••••••••••5677
+            Mastercard 51             | CB 5100000000000008 fin               | CARD  | 3     | 19  | ••••••••••••0008
+            Mastercard 55             | CB 5555555555554444 fin               | CARD  | 3     | 19  | ••••••••••••4444
+            Mastercard 2221           | CB 2221000000000009 fin               | CARD  | 3     | 19  | ••••••••••••0009
+            Mastercard 2720           | CB 2720000000000005 fin               | CARD  | 3     | 19  | ••••••••••••0005
+            Amex 34                   | CB 340000000000009 fin                | CARD  | 3     | 18  | •••••••••••0009
+            Amex 37                   | CB 378282246310005 fin                | CARD  | 3     | 18  | •••••••••••0005
+            card in groups of four    | CB 4111 1111 1111 1111 fin            | CARD  | 3     | 22  | •••• •••• •••• 1111
+            card with dashes          | CB 5555-5555-5555-4444.               | CARD  | 3     | 22  | ••••-••••-••••-4444
+            Amex grouped 4-6-5        | CB 3782 822463 10005 fin              | CARD  | 3     | 20  | •••• •••••• •0005
+            card then other digits    | CB 4111 1111 1111 1111 22 fin         | CARD  | 3     | 22  | •••• •••• •••• 1111
+            SIRET                     | SIRET 73200004200018 fin              | SIRET | 6     | 20  | 732•••••••••18
+            SIRET spaced              | SIRET : 123 456 789 00015.            | SIRET | 8     | 25  | 123 ••• ••• •••15
+            """)
+    void findsOneValidatedDetection(String reason, String text, PersonalDataType type, int start, int end,
+                                    String partiallyMaskedValue) {
+        List<Detection> detections = engine.detect(text);
+
+        assertThat(detections).singleElement().satisfies(detection -> {
+            assertThat(detection.type()).isEqualTo(type);
+            assertThat(detection.start()).isEqualTo(start);
+            assertThat(detection.end()).isEqualTo(end);
+            assertThat(detection.value()).isEqualTo(text.substring(start, end));
+            assertThat(detection.validated()).isTrue();
+            assertThat(detection.partiallyMaskedValue()).isEqualTo(partiallyMaskedValue);
+        });
+    }
+
+    /**
+     * Each text holds exactly two overlapping candidates that both pass their check; only the expected one is kept.
+     * Rule 1 (Validated beats Pattern-Only) needs a Pattern-Only type: its test comes with #5.
+     */
+    @ParameterizedTest(name = "{0}")
     @CsvSource(delimiter = '|', textBlock = """
-            wrong mod-97 check digits     | IBAN FR7730001007941234567890185 fin
+            # reason                              | text                              | type  | start | end | Partially Masked Value
+            longer wins: card over SIRET          | CB 42 123 456 789 00015 fin       | CARD  | 3     | 23  | •• ••• ••• ••• •0015
+            longer wins: SIRET over card          | SIRET 0 4222222222222 fin         | SIRET | 6     | 21  | 0 42•••••••••22
+            same length: SIRET beats card         | N° 90006 422222222 22 22 fin      | SIRET | 3     | 18  | 900•• •••••••22
+            same length: NIR beats SIRET          | NIR 1850578 00608491 000 014 fin  | NIR   | 4     | 20  | 1•••••• ••••••••
+            """)
+    void keepsOneOfOverlappingCandidates(String reason, String text, PersonalDataType type, int start, int end,
+                                         String partiallyMaskedValue) {
+        findsOneValidatedDetection(reason, text, type, start, end, partiallyMaskedValue);
+    }
+
+    @Test
+    void findsSeveralDetectionsInTextOrder() {
+        String text = "Carte 4111111111111111, NIR 1 85 05 78 006 084 91, SIRET 73200004200018.";
+
+        List<Detection> detections = engine.detect(text);
+
+        assertThat(detections)
+                .extracting(Detection::type, Detection::start, Detection::end)
+                .containsExactly(
+                        tuple(PersonalDataType.CARD, 6, 22),
+                        tuple(PersonalDataType.NIR, 28, 49),
+                        tuple(PersonalDataType.SIRET, 57, 71));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource(delimiter = '|', textBlock = """
+            wrong mod-97 check digits  | IBAN FR7730001007941234567890185 fin
             too short, passes mod-97      | IBAN FR221234567890 fin
             too long, passes mod-97       | IBAN FR741234567890123456789012345678901 fin
             preceded by a letter          | refABFR7630001007941234567890185 fin
             followed by a letter          | FR7630001007941234567890185abc fin
             preceded by a digit           | 9FR7630001007941234567890185 fin
+            NIR with a wrong key          | NIR 185057800608492 fin
+            NIR starting with 3           | NIR 385057800608488 fin
+            NIR in department 2C          | NIR 1 85 05 2C 006 084 35 fin
+            NIR one digit short           | NIR 18505780060849 fin
+            NIR one digit too many        | NIR 1850578006084910 fin
+            NIR preceded by a letter      | NIR X185057800608491 fin
+            NIR followed by a digit       | NIR 1 85 05 78 006 084 917 fin
+            NIR with two spaces in a row  | NIR 1 85 05 78  006 084 91 fin
+            card failing Luhn             | CB 4111111111111112 fin
+            card with prefix 6011         | CB 6011000000000004 fin
+            card with prefix 56           | CB 5600000000000003 fin
+            card with prefix 2220         | CB 2220000000000000 fin
+            card with prefix 2721         | CB 2721000000000004 fin
+            Visa with 15 digits           | CB 411111111111116 fin
+            Amex with 16 digits           | CB 3400000000000000 fin
+            Mastercard with 15 digits     | CB 500000000000005 fin
+            card preceded by a letter     | CB n4111111111111111 fin
+            card followed by a letter     | CB 4111111111111111x fin
+            card with two dashes in a row | CB 4111--1111-1111-1111 fin
+            SIRET failing Luhn            | SIRET 73200004200019 fin
+            SIRET with 13 digits          | SIRET 1234567890003 fin
+            SIRET with 15 digits          | SIRET 123456789000102 fin
+            SIRET with dashes             | SIRET 123-456-789-00015 fin
+            SIRET preceded by a letter    | SIRET A73200004200018 fin
+            SIRET followed by a digit     | SIRET 123 456 789 000150 fin
             """)
     void reportsNothingFor(String reason, String text) {
         assertThat(engine.detect(text)).isEmpty();
