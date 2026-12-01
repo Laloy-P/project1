@@ -46,7 +46,7 @@ cd backend
 ./mvnw test
 ```
 
-Le test de bout en bout (Playwright, Chromium) parcourt l'application démarrée par Docker Compose : dépôt de `samples/bulletin_de_paie.pdf`, un SIRET écarté, caviardage, comparaison, téléchargement, puis rapport en tête de l'historique.
+Le test de bout en bout (Playwright, Chromium) parcourt l'application démarrée par Docker Compose : dépôt de `samples/bulletin_de_paie.pdf`, un SIRET écarté, caviardage, comparaison, téléchargement, puis rapport en tête de l'historique. Deux tests plus courts vérifient la feuille de route : la page s'affiche sans appel à l'API, et le refus d'un document scanné y renvoie.
 
 ```bash
 docker compose up -d --build
@@ -69,7 +69,7 @@ L'objectif était de montrer qu'un produit utile peut être livré vite avec un 
    - [0001](docs/adr/0001-never-persist-full-personal-data.md) : ne jamais persister une valeur personnelle complète (documents en stockage temporaire, rapport avec valeurs partiellement masquées).
    - [0002](docs/adr/0002-redaction-removes-text.md) : le caviardage retire le texte au lieu de le recouvrir (rastérisation des pages).
    - [0003](docs/adr/0003-iban-failing-check-is-still-detected.md) : un IBAN qui échoue au contrôle mod-97 est tout de même signalé, car un IBAN mal saisi reste retrouvable.
-5. **Des tests écrits d'abord, aux interfaces convenues** : l'API HTTP avec un vrai PostgreSQL (interface principale), le moteur de détection en tests tabulaires (une ligne de texte par cas limite), et un seul test Playwright de bout en bout. Les tests vérifient le comportement visible, par exemple que le texte extrait du document caviardé ne contient plus aucune valeur retenue et qu'aucune table de la base ne contient une valeur complète.
+5. **Des tests écrits d'abord, aux interfaces convenues** : l'API HTTP avec un vrai PostgreSQL (interface principale), le moteur de détection en tests tabulaires (une ligne de texte par cas limite), et un seul parcours Playwright de bout en bout. Les tests vérifient le comportement visible, par exemple que le texte extrait du document caviardé ne contient plus aucune valeur retenue et qu'aucune table de la base ne contient une valeur complète.
 6. **Une méthode outillée** : les [skills d'ingénierie de Matt Pocock](https://github.com/mattpocock/skills) pour Claude Code cadrent chaque étape (spécification, découpage en tickets, glossaire et ADR, TDD, revue de code), pour que les agents suivent la même discipline qu'un développeur.
 7. **Des agents IA (Claude Code) qui travaillent en parallèle**, chacun sur un ticket dans son propre git worktree, et **un humain qui relit chaque pull request dans le navigateur** et prend les décisions produit. L'ADR 0003 est né d'une question posée pendant la revue de [#3](https://github.com/Laloy-P/project1/issues/3) ([PR #16](https://github.com/Laloy-P/project1/pull/16)), puis a donné le ticket [#14](https://github.com/Laloy-P/project1/issues/14).
 

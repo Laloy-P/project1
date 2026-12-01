@@ -25,7 +25,10 @@ services:
         condition: service_healthy
 
   frontend:
-    build: ./frontend
+    build:
+      # The repository root, so that ROADMAP.md can be bundled into the roadmap page.
+      context: .
+      dockerfile: frontend/Dockerfile
     ports:
       - "${FRONTEND_PORT:-8000}:80"
     depends_on:
