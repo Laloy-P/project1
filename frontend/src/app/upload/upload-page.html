@@ -30,5 +30,10 @@
 }
 
 @if (error(); as message) {
-  <p class="error" role="alert">{{ message }}</p>
+  <p class="error" role="alert">
+    {{ message }}
+    @if (scanRefused()) {
+      <a routerLink="/feuille-de-route">Voir la feuille de route (OCR prévu)</a>
+    }
+  </p>
 }

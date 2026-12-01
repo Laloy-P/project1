@@ -1,0 +1,21 @@
+.roadmap {
+  max-width: 44rem;
+}
+
+h1 + p {
+  color: var(--muted);
+}
+
+h2 {
+  margin: 2rem 0 0.4rem;
+  font-size: 1.2rem;
+}
+
+p {
+  margin: 0.4rem 0;
+}
+
+code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}

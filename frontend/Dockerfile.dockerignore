@@ -1,0 +1,8 @@
+# The build context is the repository root (see compose.yaml), so that ROADMAP.md, which the
+# roadmap page bundles, is visible. Only the frontend and ROADMAP.md are sent to the builder.
+*
+!ROADMAP.md
+!frontend
+frontend/node_modules
+frontend/dist
+frontend/.angular

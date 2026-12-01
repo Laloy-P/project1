@@ -1,10 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { DocumentService } from '../document';
 
 @Component({
   selector: 'app-upload-page',
+  imports: [RouterLink],
   templateUrl: './upload-page.html',
   styleUrl: './upload-page.css',
 })
@@ -15,6 +16,8 @@ export class UploadPage {
   protected readonly uploading = signal(false);
   protected readonly dragging = signal(false);
   protected readonly error = signal<string | null>(null);
+  /** A scanned page was refused: OCR is on the roadmap, so the message points there. */
+  protected readonly scanRefused = signal(false);
 
   protected onDragOver(event: DragEvent): void {
     event.preventDefault();
@@ -44,6 +47,7 @@ export class UploadPage {
 
   private upload(file: File): void {
     this.error.set(null);
+    this.scanRefused.set(false);
     this.uploading.set(true);
     this.documents.upload(file).subscribe({
       next: () => this.router.navigate(['/revue']),
@@ -51,6 +55,7 @@ export class UploadPage {
         this.uploading.set(false);
         // Refusals come with a French message from the API; only fall back when there is none.
         this.error.set(response.error?.message ?? fallbackMessage(response.status));
+        this.scanRefused.set(response.error?.code === 'SCANNED_PAGE');
       },
     });
   }

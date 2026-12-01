@@ -1,0 +1,35 @@
+<article class="roadmap">
+  @for (block of blocks; track $index) {
+    @switch (block.kind) {
+      @case ('heading') {
+        @switch (block.level) {
+          @case (1) {
+            <h1><ng-container *ngTemplateOutlet="inline; context: { $implicit: block.content }" /></h1>
+          }
+          @case (2) {
+            <h2><ng-container *ngTemplateOutlet="inline; context: { $implicit: block.content }" /></h2>
+          }
+          @default {
+            <h3><ng-container *ngTemplateOutlet="inline; context: { $implicit: block.content }" /></h3>
+          }
+        }
+      }
+      @case ('paragraph') {
+        <p><ng-container *ngTemplateOutlet="inline; context: { $implicit: block.content }" /></p>
+      }
+      @case ('list') {
+        <ul>
+          @for (item of block.items; track $index) {
+            <li><ng-container *ngTemplateOutlet="inline; context: { $implicit: item }" /></li>
+          }
+        </ul>
+      }
+    }
+  }
+</article>
+
+<!--
+  Inline parts are bound as text, links through [href] (sanitised by Angular): no innerHTML.
+  Kept on one line so that no whitespace is added around bold text, code or links.
+-->
+<ng-template #inline let-parts>@for (part of parts; track $index) {@switch (part.kind) {@case ('bold') {<strong>{{ part.text }}</strong>} @case ('code') {<code>{{ part.text }}</code>} @case ('link') {<a [href]="part.href" target="_blank" rel="noopener">{{ part.text }}</a>} @default {<ng-container>{{ part.text }}</ng-container>}}}</ng-template>

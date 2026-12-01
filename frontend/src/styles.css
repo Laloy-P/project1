@@ -43,6 +43,12 @@ a {
   text-decoration: none;
 }
 
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+}
+
 .app-nav a {
   text-decoration: none;
 }
