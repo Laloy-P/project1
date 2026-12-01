@@ -201,22 +201,22 @@ EMPLOYER = {
 }
 
 EMPLOYEE = {
-    "name": "Camille ROUSSEL",
+    "name": "Marguerite DURAS",
     "street": "14 rue des Glycines",
     "city": "69007 Lyon",
     "nir": nir("2", "91", "04", "69", "383", "127"),
-    "email": "camille.roussel@exemple.fr",
+    "email": "marguerite.duras@exemple.fr",
     "phone": "06 39 98 41 27",
     "iban": iban_fr("30004", "01847", "00012345678"),
 }
 
 NEW_HIRE = {
-    "name": "Lucas FERRANDI",
+    "name": "Victor HUGO",
     "street": "3 montée Saint-Barthélemy",
     "city": "69005 Lyon",
     "birth": "12 juin 1993 à Ajaccio (2A)",
     "nir": nir("1", "93", "06", "2A", "004", "058"),
-    "email": "lucas.ferrandi@exemple.fr",
+    "email": "victor.hugo@exemple.fr",
     "phone": "+33 6 39 98 63 10",
     "iban": iban_fr("20041", "01005", "05001234567"),
     "card": luhn_complete("497010" + "123456789"),
@@ -232,7 +232,7 @@ BANK = {
 }
 
 RIB_HOLDER = {
-    "name": "M. Antoine DELAUNAY",
+    "name": "M. Gustave FLAUBERT",
     "street": "27 avenue des Platanes",
     "city": "69100 Villeurbanne",
     "bank": "30002", "branch": "00550", "account": "00001578419",
@@ -363,7 +363,7 @@ def rib() -> list[Page]:
         "doit vous verser de l'argent ou prélever des sommes sur votre compte.",
         "",
         f"Contact conseiller : conseiller.bellecour@exemple.fr   ·   Ligne directe : {BANK['phone']}",
-        "Messagerie du titulaire : a.delaunay@exemple.fr",
+        "Messagerie du titulaire : g.flaubert@exemple.fr",
     ], size=9, leading=13)
 
     p.text(40, 40, "Document fictif généré pour la démonstration : aucune donnée réelle.", 8)
@@ -381,7 +381,7 @@ def employment_contract() -> list[Page]:
     y = first.paragraph(40, y - 18, [
         f"société par actions simplifiée, {EMPLOYER['street']}, {EMPLOYER['city']},",
         f"immatriculée sous le numéro SIRET {grouped(EMPLOYER['siret'], [3, 3, 3, 5])},",
-        "représentée par Mme Hélène VASSEUR, directrice des ressources humaines,",
+        "représentée par Mme George SAND, directrice des ressources humaines,",
         "ci-après « l'Employeur »,",
         "",
         "et",
@@ -446,7 +446,7 @@ def employment_contract() -> list[Page]:
     y -= 40
     second.text(40, y, "Pour l'Employeur", 10, bold=True)
     second.text(330, y, "Le Salarié", 10, bold=True)
-    second.text(40, y - 15, "Hélène VASSEUR", 10)
+    second.text(40, y - 15, "George SAND", 10)
     second.text(330, y - 15, f"{hire['name']} (« lu et approuvé »)", 10)
     second.rect(40, y - 95, 200, 65, stroke=True)
     second.rect(330, y - 95, 200, 65, stroke=True)
