@@ -1,5 +1,6 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Detection, DocumentService, PersonalDataType } from '../document';
 import { PERSONAL_DATA_TYPES } from '../personal-data-types';
 
@@ -12,9 +13,13 @@ import { PERSONAL_DATA_TYPES } from '../personal-data-types';
 export class ReviewPage {
   private readonly documents = inject(DocumentService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly router = inject(Router);
 
   protected readonly document = this.documents.current;
   protected readonly types = PERSONAL_DATA_TYPES;
+
+  protected readonly redacting = signal(false);
+  protected readonly redactionError = signal<string | null>(null);
 
   /** The Detection last picked in the list or on a page, outlined in both places. */
   protected readonly highlightedId = signal<string | null>(null);
@@ -69,6 +74,26 @@ export class ReviewPage {
     this.host.nativeElement
       .querySelector(`.row[data-detection-id="${detection.id}"]`)
       ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  /** Runs the Redaction, then shows the original and the Redacted Document side by side. */
+  protected redact(documentId: string): void {
+    // The Redaction runs once per document: coming back here afterwards just shows its result again.
+    if (this.documents.redaction()) {
+      this.router.navigate(['/comparaison']);
+      return;
+    }
+    this.redactionError.set(null);
+    this.redacting.set(true);
+    this.documents.redact(documentId).subscribe({
+      next: () => this.router.navigate(['/comparaison']),
+      error: (response: HttpErrorResponse) => {
+        this.redacting.set(false);
+        this.redactionError.set(
+          response.error?.message ?? 'Le caviardage a échoué. Réessayez.',
+        );
+      },
+    });
   }
 
   /** Scrolls to the Detection's frame on its page and highlights it. */

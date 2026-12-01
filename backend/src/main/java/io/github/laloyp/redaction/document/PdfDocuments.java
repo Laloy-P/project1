@@ -71,7 +71,9 @@ public class PdfDocuments {
                 detections.addAll(detect(pdf, i + 1, box));
             }
             Instant expiresAt = clock.instant().plus(storage.inactivityTimeout());
-            return new UploadedDocument(id, originalFileName, expiresAt, pages, detections);
+            UploadedDocument document = new UploadedDocument(id, originalFileName, expiresAt, pages, detections);
+            store.saveAnalysis(document);
+            return document;
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

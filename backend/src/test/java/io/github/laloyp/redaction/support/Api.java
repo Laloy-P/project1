@@ -1,5 +1,8 @@
 package io.github.laloyp.redaction.support;
 
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpEntity;
@@ -33,6 +36,12 @@ public class Api {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.MULTIPART_FORM_DATA);
         return http.postForEntity("/api/documents", new HttpEntity<>(form, headers), JsonNode.class);
+    }
+
+    /** Runs the Redaction of an uploaded document, leaving the given Detections untouched. */
+    public ResponseEntity<JsonNode> redact(String documentId, String... dismissedDetectionIds) {
+        return http.postForEntity("/api/documents/" + documentId + "/redaction",
+                Map.of("dismissedDetectionIds", List.of(dismissedDetectionIds)), JsonNode.class);
     }
 
     public ResponseEntity<byte[]> get(String url) {

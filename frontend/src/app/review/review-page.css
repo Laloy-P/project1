@@ -286,7 +286,11 @@
 
 .redact:disabled {
   opacity: 0.5;
-  cursor: not-allowed;
+  cursor: progress;
+}
+
+.hint.error {
+  color: var(--error);
 }
 
 .hint {
