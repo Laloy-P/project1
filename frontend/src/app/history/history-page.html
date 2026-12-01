@@ -1,0 +1,115 @@
+<h1>Historique des caviardages</h1>
+<p class="intro">
+  Un rapport est conservé pour chaque caviardage. Il ne contient que des valeurs partiellement
+  masquées, jamais une valeur complète. L’historique est en lecture seule.
+</p>
+
+@if (loadError()) {
+  <p class="message error" role="alert">
+    Impossible de charger l’historique. Vérifiez votre connexion puis rechargez la page.
+  </p>
+} @else if (reports(); as list) {
+  @if (list.length === 0) {
+    <p class="message">
+      Aucun rapport pour l’instant : il apparaîtra ici après votre premier caviardage.
+      <a routerLink="/">Déposer un document</a>
+    </p>
+  } @else {
+    <div class="table-scroll">
+      <table class="reports">
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Fichier</th>
+            <th scope="col" class="number">Pages</th>
+            <th scope="col">Détections par type</th>
+            <th scope="col" class="number">Écartées</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (report of list; track report.id) {
+            <tr class="report" [class.open]="openId() === report.id">
+              <td>
+                <button
+                  type="button"
+                  class="unfold"
+                  [attr.aria-expanded]="openId() === report.id"
+                  [attr.aria-controls]="'detail-' + report.id"
+                  (click)="toggle(report)"
+                >
+                  <span class="chevron" aria-hidden="true">▸</span>
+                  {{ formatDate(report.createdAt) }}
+                </button>
+              </td>
+              <td class="file">{{ report.originalFileName }}</td>
+              <td class="number">{{ report.pageCount }}</td>
+              <td>
+                <ul class="counts">
+                  @for (entry of counts(report); track entry.type) {
+                    <li>
+                      <span class="swatch" [style.--type-color]="types[entry.type].color"></span>
+                      {{ types[entry.type].label }} <strong>{{ entry.count }}</strong>
+                    </li>
+                  } @empty {
+                    <li class="none">Aucune</li>
+                  }
+                </ul>
+              </td>
+              <td class="number">{{ report.dismissedCount }}</td>
+            </tr>
+            @if (openId() === report.id) {
+              <tr class="detail" [id]="'detail-' + report.id">
+                <td colspan="5">
+                  @if (detailError()) {
+                    <p class="message error" role="alert">Impossible de charger ce rapport.</p>
+                  } @else if (openDetail(); as detail) {
+                    @if (detail.detections.length === 0) {
+                      <p class="message">Aucune donnée personnelle n’avait été détectée.</p>
+                    } @else {
+                      <table class="detections">
+                        <thead>
+                          <tr>
+                            <th scope="col">Type</th>
+                            <th scope="col" class="number">Page</th>
+                            <th scope="col">Valeur partiellement masquée</th>
+                            <th scope="col">Contrôle</th>
+                            <th scope="col">Statut</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          @for (detection of detail.detections; track $index) {
+                            <tr [class.dismissed]="detection.status === 'DISMISSED'">
+                              <td>
+                                <span
+                                  class="swatch"
+                                  [style.--type-color]="types[detection.type].color"
+                                ></span>
+                                {{ types[detection.type].label }}
+                              </td>
+                              <td class="number">{{ detection.pageNumber }}</td>
+                              <td class="value">{{ detection.partiallyMaskedValue }}</td>
+                              <td>{{ detection.validated ? 'Validée' : 'Non validée' }}</td>
+                              <td>
+                                <span class="status">{{
+                                  detection.status === 'REDACTED' ? 'Caviardée' : 'Écartée'
+                                }}</span>
+                              </td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    }
+                  } @else {
+                    <p class="message">Chargement…</p>
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+} @else {
+  <p class="message">Chargement de l’historique…</p>
+}

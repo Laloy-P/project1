@@ -1,0 +1,146 @@
+.intro,
+.message {
+  color: var(--muted);
+  max-width: 40rem;
+}
+
+.message.error {
+  padding: 0.6rem 0.9rem;
+  border-radius: 6px;
+  background: var(--error-soft);
+  color: var(--error);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.reports {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+th,
+td {
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.reports > tbody > tr {
+  border-top: 1px solid var(--border);
+}
+
+.number {
+  text-align: right;
+}
+
+.file {
+  overflow-wrap: anywhere;
+}
+
+.unfold {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.unfold:hover {
+  text-decoration: underline;
+}
+
+.chevron {
+  display: inline-block;
+  transition: transform 0.15s;
+}
+
+.report.open .chevron {
+  transform: rotate(90deg);
+}
+
+.report.open,
+.detail {
+  background: var(--accent-soft);
+}
+
+.detail > td {
+  padding: 0 0.75rem 0.75rem 2rem;
+}
+
+.detections {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.detections tbody tr {
+  border-top: 1px solid var(--border);
+}
+
+.detections tr.dismissed {
+  color: var(--muted);
+}
+
+.value {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.counts li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.counts .none {
+  color: var(--muted);
+}
+
+.swatch {
+  display: inline-block;
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 2px;
+  background: var(--type-color, var(--accent));
+}
+
+.status {
+  font-weight: 600;
+}
+
+.dismissed .status {
+  font-weight: 400;
+}
+
+.table-scroll {
+  margin-top: 1.5rem;
+  overflow-x: auto;
+}
+
+.reports {
+  min-width: 36rem;
+}

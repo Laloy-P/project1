@@ -79,10 +79,14 @@ class UploadTest {
 
     @Test
     void uploadingStoresNothingInTheDatabase() {
+        // The database is shared with other test classes, which may already have stored reports.
+        int reports = jdbc.queryForObject("SELECT count(*) FROM redaction_report", Integer.class);
+        int detections = jdbc.queryForObject("SELECT count(*) FROM report_detection", Integer.class);
+
         api.upload("doc.pdf", SyntheticPdf.builder().page("Une page du document de test.").build());
 
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM redaction_report", Integer.class)).isZero();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM report_detection", Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM redaction_report", Integer.class)).isEqualTo(reports);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM report_detection", Integer.class)).isEqualTo(detections);
     }
 
     private static void assertPage(JsonNode page, int number, PDRectangle size) {
