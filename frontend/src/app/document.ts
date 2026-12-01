@@ -11,7 +11,8 @@ export interface Page {
   imageUrl: string;
 }
 
-export type PersonalDataType = 'IBAN';
+/** Names match the backend enum; only IBAN is detected so far (the others arrive with #4 and #5). */
+export type PersonalDataType = 'IBAN' | 'NIR' | 'CARD' | 'SIRET' | 'EMAIL' | 'PHONE';
 
 /** Position on the page as fractions (0 to 1) of its width and height, from the top-left corner. */
 export interface Box {
@@ -45,11 +46,28 @@ export class DocumentService {
 
   readonly current = signal<UploadedDocument | null>(null);
 
+  /** Ids of the current document's Dismissed Detections; every other Detection is Retained. */
+  readonly dismissedIds = signal<ReadonlySet<string>>(new Set());
+
   upload(file: File): Observable<UploadedDocument> {
     const form = new FormData();
     form.append('file', file);
-    return this.http
-      .post<UploadedDocument>('/api/documents', form)
-      .pipe(tap((document) => this.current.set(document)));
+    return this.http.post<UploadedDocument>('/api/documents', form).pipe(
+      tap((document) => {
+        this.current.set(document);
+        this.dismissedIds.set(new Set());
+      }),
+    );
+  }
+
+  /** Dismisses a Retained Detection, or restores a Dismissed one. */
+  toggleDismissed(detectionId: string): void {
+    this.dismissedIds.update((ids) => {
+      const next = new Set(ids);
+      if (!next.delete(detectionId)) {
+        next.add(detectionId);
+      }
+      return next;
+    });
   }
 }

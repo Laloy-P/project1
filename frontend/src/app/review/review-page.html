@@ -2,30 +2,121 @@
   <h1>{{ doc.originalFileName }}</h1>
   <p class="meta">{{ doc.pages.length }} page(s) · {{ doc.detections.length }} détection(s)</p>
 
-  <div class="pages">
-    @for (page of doc.pages; track page.number) {
-      <figure class="page">
-        <div class="sheet">
-          <img
-            [src]="page.imageUrl"
-            [alt]="'Page ' + page.number"
-            [style.aspect-ratio]="page.width + ' / ' + page.height"
-          />
-          @for (detection of detectionsOn(page.number); track detection.id) {
-            <div
-              class="frame"
-              [attr.data-type]="detection.type"
-              [style.left.%]="detection.box.x * 100"
-              [style.top.%]="detection.box.y * 100"
-              [style.width.%]="detection.box.width * 100"
-              [style.height.%]="detection.box.height * 100"
-              [title]="detection.type + ' · ' + detection.partiallyMaskedValue"
-            ></div>
+  <div class="layout">
+    <div class="pages">
+      @for (page of doc.pages; track page.number) {
+        <figure class="page">
+          <div class="sheet">
+            <img
+              [src]="page.imageUrl"
+              [alt]="'Page ' + page.number"
+              [style.aspect-ratio]="page.width + ' / ' + page.height"
+            />
+            @for (detection of detectionsOn(page.number); track detection.id) {
+              <button
+                type="button"
+                class="frame"
+                [class.dismissed]="isDismissed(detection.id)"
+                [class.highlighted]="highlightedId() === detection.id"
+                [attr.data-detection-id]="detection.id"
+                [style.--type-color]="types[detection.type].color"
+                [style.left.%]="detection.box.x * 100"
+                [style.top.%]="detection.box.y * 100"
+                [style.width.%]="detection.box.width * 100"
+                [style.height.%]="detection.box.height * 100"
+                [attr.aria-pressed]="isDismissed(detection.id)"
+                [title]="
+                  types[detection.type].label +
+                  ' · ' +
+                  detection.partiallyMaskedValue +
+                  (isDismissed(detection.id) ? ' · écartée (cliquer pour la restaurer)' : ' · cliquer pour l’écarter')
+                "
+                (click)="toggleFromFrame(detection)"
+              ></button>
+            }
+          </div>
+          <figcaption>Page {{ page.number }}</figcaption>
+        </figure>
+      }
+    </div>
+
+    <aside class="panel" aria-label="Détections">
+      @if (detections().length === 0) {
+        <p class="empty">
+          Aucune donnée personnelle n’a été détectée dans ce document. Vérifiez les pages : vous
+          pouvez tout de même poursuivre.
+        </p>
+      } @else {
+        <div class="panel-header">
+        <h2>Détections <span class="total-count">{{ detections().length }}</span></h2>
+        <ul class="counts">
+          @for (entry of countsByType(); track entry.type) {
+            <li>
+              <span class="swatch" [style.--type-color]="types[entry.type].color"></span>
+              {{ types[entry.type].label }}
+              <strong>{{ entry.count }}</strong>
+            </li>
           }
+          <li class="total">À caviarder <strong>{{ retainedCount() }}</strong></li>
+          <li class="total">Écartées <strong>{{ dismissedCount() }}</strong></li>
+        </ul>
+
+        <p class="help">Décochez une détection (ou cliquez sur son cadre) pour l’écarter.</p>
         </div>
-        <figcaption>Page {{ page.number }}</figcaption>
-      </figure>
-    }
+
+        <ol class="detections">
+          @for (detection of detections(); track detection.id) {
+            <li
+              class="row"
+              [attr.data-detection-id]="detection.id"
+              [class.dismissed]="isDismissed(detection.id)"
+              [class.highlighted]="highlightedId() === detection.id"
+              [style.--type-color]="types[detection.type].color"
+            >
+              <input
+                type="checkbox"
+                [checked]="!isDismissed(detection.id)"
+                [attr.aria-label]="
+                  'Caviarder ' + types[detection.type].label + ' ' + detection.partiallyMaskedValue
+                "
+                (change)="toggle(detection)"
+              />
+              <button type="button" class="locate" (click)="locate(detection)">
+                <span class="row-head">
+                  <span class="swatch"></span>
+                  <span class="type">{{ types[detection.type].label }}</span>
+                  <span class="page-number">p. {{ detection.pageNumber }}</span>
+                </span>
+                <span class="value">{{ detection.partiallyMaskedValue }}</span>
+                <span class="row-tags">
+                  @if (detection.validated) {
+                    <span class="tag validated" title="La valeur a passé son contrôle mathématique">
+                      Validée
+                    </span>
+                  } @else {
+                    <span
+                      class="tag pattern-only"
+                      title="La forme correspond, mais aucun contrôle mathématique n’a réussi : à vérifier"
+                    >
+                      Non validée
+                    </span>
+                  }
+                  @if (isDismissed(detection.id)) {
+                    <span class="tag dismissed-tag">Écartée</span>
+                  }
+                </span>
+              </button>
+            </li>
+          }
+        </ol>
+      }
+
+      <!-- The Redaction API arrives with issue #8; dismissedIds in DocumentService holds what it will send. -->
+      <div class="panel-footer">
+        <button type="button" class="redact" disabled>Caviarder</button>
+        <p class="hint">Le caviardage sera disponible dans une prochaine version.</p>
+      </div>
+    </aside>
   </div>
 } @else {
   <p>Aucun document en cours. <a routerLink="/">Déposer un document</a></p>
