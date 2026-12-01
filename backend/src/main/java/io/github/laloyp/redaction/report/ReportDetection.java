@@ -49,4 +49,24 @@ public class ReportDetection {
         this.partiallyMaskedValue = partiallyMaskedValue;
         this.status = status;
     }
+
+    public PersonalDataType personalDataType() {
+        return personalDataType;
+    }
+
+    public int pageNumber() {
+        return pageNumber;
+    }
+
+    public boolean validated() {
+        return validated;
+    }
+
+    public String partiallyMaskedValue() {
+        return partiallyMaskedValue;
+    }
+
+    public Status status() {
+        return status;
+    }
 }

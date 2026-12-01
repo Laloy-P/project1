@@ -28,6 +28,10 @@ a {
 }
 
 .app-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
   padding: 0.9rem 1.5rem;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
@@ -37,6 +41,15 @@ a {
   font-weight: 700;
   color: var(--text);
   text-decoration: none;
+}
+
+.app-nav a {
+  text-decoration: none;
+}
+
+.app-nav a:hover,
+.app-nav a.active {
+  text-decoration: underline;
 }
 
 .app-main {

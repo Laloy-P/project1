@@ -50,4 +50,20 @@ public class RedactionReport {
     public UUID id() {
         return id;
     }
+
+    public Instant createdAt() {
+        return createdAt;
+    }
+
+    public String originalFileName() {
+        return originalFileName;
+    }
+
+    public int pageCount() {
+        return pageCount;
+    }
+
+    public List<ReportDetection> detections() {
+        return List.copyOf(detections);
+    }
 }
