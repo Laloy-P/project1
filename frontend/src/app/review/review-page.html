@@ -1,15 +1,28 @@
 @if (document(); as doc) {
   <h1>{{ doc.originalFileName }}</h1>
-  <p class="meta">{{ doc.pages.length }} page(s)</p>
+  <p class="meta">{{ doc.pages.length }} page(s) · {{ doc.detections.length }} détection(s)</p>
 
   <div class="pages">
     @for (page of doc.pages; track page.number) {
       <figure class="page">
-        <img
-          [src]="page.imageUrl"
-          [alt]="'Page ' + page.number"
-          [style.aspect-ratio]="page.width + ' / ' + page.height"
-        />
+        <div class="sheet">
+          <img
+            [src]="page.imageUrl"
+            [alt]="'Page ' + page.number"
+            [style.aspect-ratio]="page.width + ' / ' + page.height"
+          />
+          @for (detection of detectionsOn(page.number); track detection.id) {
+            <div
+              class="frame"
+              [attr.data-type]="detection.type"
+              [style.left.%]="detection.box.x * 100"
+              [style.top.%]="detection.box.y * 100"
+              [style.width.%]="detection.box.width * 100"
+              [style.height.%]="detection.box.height * 100"
+              [title]="detection.type + ' · ' + detection.partiallyMaskedValue"
+            ></div>
+          }
+        </div>
         <figcaption>Page {{ page.number }}</figcaption>
       </figure>
     }

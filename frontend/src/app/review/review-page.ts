@@ -1,6 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DocumentService } from '../document';
+import { Detection, DocumentService } from '../document';
 
 @Component({
   selector: 'app-review-page',
@@ -10,4 +10,16 @@ import { DocumentService } from '../document';
 })
 export class ReviewPage {
   protected readonly document = inject(DocumentService).current;
+
+  private readonly detectionsByPage = computed(() => {
+    const byPage = new Map<number, Detection[]>();
+    for (const detection of this.document()?.detections ?? []) {
+      byPage.set(detection.pageNumber, [...(byPage.get(detection.pageNumber) ?? []), detection]);
+    }
+    return byPage;
+  });
+
+  protected detectionsOn(pageNumber: number): Detection[] {
+    return this.detectionsByPage().get(pageNumber) ?? [];
+  }
 }

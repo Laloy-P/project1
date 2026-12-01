@@ -15,6 +15,10 @@
   max-width: 50rem;
 }
 
+.sheet {
+  position: relative;
+}
+
 .page img {
   display: block;
   width: 100%;
@@ -27,4 +31,16 @@
   text-align: center;
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+/* One colour per Personal Data Type; more types arrive with issues #4 and #5. */
+.frame {
+  position: absolute;
+  border: 2px solid var(--type-color, var(--accent));
+  background: color-mix(in srgb, var(--type-color, var(--accent)) 15%, transparent);
+  border-radius: 2px;
+}
+
+.frame[data-type='IBAN'] {
+  --type-color: #2f5bd3;
 }
