@@ -39,6 +39,12 @@ export interface UploadedDocument {
   detections: Detection[];
 }
 
+/** The outcome of the Redaction: its Redaction Report and the Redacted Document's page renders. */
+export interface Redaction {
+  reportId: string;
+  pages: Page[];
+}
+
 /** Talks to the documents API and keeps the document currently being processed. */
 @Injectable({ providedIn: 'root' })
 export class DocumentService {
@@ -49,6 +55,9 @@ export class DocumentService {
   /** Ids of the current document's Dismissed Detections; every other Detection is Retained. */
   readonly dismissedIds = signal<ReadonlySet<string>>(new Set());
 
+  /** The current document's Redaction, once it has been performed. */
+  readonly redaction = signal<Redaction | null>(null);
+
   upload(file: File): Observable<UploadedDocument> {
     const form = new FormData();
     form.append('file', file);
@@ -56,8 +65,18 @@ export class DocumentService {
       tap((document) => {
         this.current.set(document);
         this.dismissedIds.set(new Set());
+        this.redaction.set(null);
       }),
     );
+  }
+
+  /** Redacts every Retained Detection of the current document; the Dismissed ones are left untouched. */
+  redact(documentId: string): Observable<Redaction> {
+    return this.http
+      .post<Redaction>(`/api/documents/${documentId}/redaction`, {
+        dismissedDetectionIds: [...this.dismissedIds()],
+      })
+      .pipe(tap((redaction) => this.redaction.set(redaction)));
   }
 
   /** Dismisses a Retained Detection, or restores a Dismissed one. */

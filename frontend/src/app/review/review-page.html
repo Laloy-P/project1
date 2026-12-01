@@ -111,10 +111,19 @@
         </ol>
       }
 
-      <!-- The Redaction API arrives with issue #8; dismissedIds in DocumentService holds what it will send. -->
       <div class="panel-footer">
-        <button type="button" class="redact" disabled>Caviarder</button>
-        <p class="hint">Le caviardage sera disponible dans une prochaine version.</p>
+        <button
+          type="button"
+          class="redact"
+          [disabled]="redacting()"
+          [attr.aria-busy]="redacting()"
+          (click)="redact(doc.id)"
+        >
+          {{ redacting() ? 'Caviardage en cours…' : 'Caviarder' }}
+        </button>
+        @if (redactionError(); as message) {
+          <p class="hint error" role="alert">{{ message }}</p>
+        }
       </div>
     </aside>
   </div>

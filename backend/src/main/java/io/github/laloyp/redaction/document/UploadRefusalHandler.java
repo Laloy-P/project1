@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
-/** Web layer: maps upload refusals to error responses with a stable code and a French message. */
+/** Web layer: maps upload and Redaction refusals to error responses with a stable code and a French message. */
 @RestControllerAdvice
 class UploadRefusalHandler {
 
@@ -26,6 +26,12 @@ class UploadRefusalHandler {
                     "La page " + refusal.pageNumber() + " ne contient presque pas de texte (page scannée ou vide). "
                             + "Les documents scannés ne sont pas encore pris en charge.");
         };
+    }
+
+    @ExceptionHandler(AlreadyRedacted.class)
+    ResponseEntity<ErrorResponse> alreadyRedacted() {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse("ALREADY_REDACTED",
+                "Ce document a déjà été caviardé. Déposez-le à nouveau pour recommencer.", null));
     }
 
     private static ResponseEntity<ErrorResponse> error(HttpStatus status, UploadRefused refusal, String message) {

@@ -20,6 +20,8 @@ public final class SyntheticPdf {
 
     private final List<PageSpec> pages = new ArrayList<>();
     private String userPassword;
+    private String title;
+    private String author;
 
     private SyntheticPdf() {
     }
@@ -35,6 +37,18 @@ public final class SyntheticPdf {
 
     public SyntheticPdf page(String... lines) {
         return page(PDRectangle.A4, lines);
+    }
+
+    /** Sets the document information title. */
+    public SyntheticPdf title(String title) {
+        this.title = title;
+        return this;
+    }
+
+    /** Sets the document information author. */
+    public SyntheticPdf author(String author) {
+        this.author = author;
+        return this;
     }
 
     /** Encrypts the document so that it cannot be opened without this password. */
@@ -61,6 +75,8 @@ public final class SyntheticPdf {
                     content.endText();
                 }
             }
+            document.getDocumentInformation().setTitle(title);
+            document.getDocumentInformation().setAuthor(author);
             if (userPassword != null) {
                 document.protect(new StandardProtectionPolicy("owner-" + userPassword, userPassword,
                         new AccessPermission()));

@@ -1,0 +1,45 @@
+@if (document(); as doc) {
+  @if (redaction()) {
+    <div class="header">
+      <div>
+        <h1>{{ doc.originalFileName }}</h1>
+        <p class="meta">Vérifiez le document caviardé avant de le partager.</p>
+      </div>
+      <a class="download" [href]="'/api/documents/' + doc.id + '/redacted'" download>
+        Télécharger le document caviardé
+      </a>
+    </div>
+
+    <div class="columns-head" aria-hidden="true">
+      <span>Original</span>
+      <span>Caviardé</span>
+    </div>
+
+    @for (pair of pairs(); track pair.original.number) {
+      <section class="pair" [attr.aria-label]="'Page ' + pair.original.number">
+        <figure>
+          <img
+            [src]="pair.original.imageUrl"
+            [alt]="'Page ' + pair.original.number + ', original'"
+            [style.aspect-ratio]="pair.original.width + ' / ' + pair.original.height"
+          />
+          <figcaption>Page {{ pair.original.number }} · original</figcaption>
+        </figure>
+        @if (pair.redacted; as redacted) {
+          <figure>
+            <img
+              [src]="redacted.imageUrl"
+              [alt]="'Page ' + redacted.number + ', caviardée'"
+              [style.aspect-ratio]="redacted.width + ' / ' + redacted.height"
+            />
+            <figcaption>Page {{ redacted.number }} · caviardée</figcaption>
+          </figure>
+        }
+      </section>
+    }
+  } @else {
+    <p>Ce document n’a pas encore été caviardé. <a routerLink="/revue">Revenir à la revue</a></p>
+  }
+} @else {
+  <p>Aucun document en cours. <a routerLink="/">Déposer un document</a></p>
+}
