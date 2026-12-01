@@ -4,5 +4,7 @@ public enum PersonalDataType {
     IBAN,
     NIR,
     CARD,
-    SIRET
+    SIRET,
+    EMAIL,
+    PHONE
 }

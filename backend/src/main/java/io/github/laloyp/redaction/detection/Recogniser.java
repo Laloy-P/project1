@@ -1,6 +1,7 @@
 package io.github.laloyp.redaction.detection;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
@@ -10,8 +11,19 @@ import java.util.regex.Pattern;
  * Partially Masked Value is built.
  *
  * @param shapes patterns tried at every token start; each must match a whole token on its own
- * @param check  run on the value with its separators removed
+ * @param check  run on the value with its separators removed; a match failing it is dropped. Absent for a
+ *               Pattern-Only type, whose every match is a Pattern-Only Detection
  * @param mask   builds the Partially Masked Value from the raw value
  */
-record Recogniser(PersonalDataType type, List<Pattern> shapes, Predicate<String> check, UnaryOperator<String> mask) {
+record Recogniser(PersonalDataType type, List<Pattern> shapes, Optional<Predicate<String>> check,
+                  UnaryOperator<String> mask) {
+
+    static Recogniser validated(PersonalDataType type, List<Pattern> shapes, Predicate<String> check,
+                                UnaryOperator<String> mask) {
+        return new Recogniser(type, shapes, Optional.of(check), mask);
+    }
+
+    static Recogniser patternOnly(PersonalDataType type, List<Pattern> shapes, UnaryOperator<String> mask) {
+        return new Recogniser(type, shapes, Optional.empty(), mask);
+    }
 }
