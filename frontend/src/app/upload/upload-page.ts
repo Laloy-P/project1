@@ -49,8 +49,16 @@ export class UploadPage {
       next: () => this.router.navigate(['/revue']),
       error: (response: HttpErrorResponse) => {
         this.uploading.set(false);
-        this.error.set(response.error?.message ?? "Le document n'a pas pu être analysé. Réessayez.");
+        // Refusals come with a French message from the API; only fall back when there is none.
+        this.error.set(response.error?.message ?? fallbackMessage(response.status));
       },
     });
   }
+}
+
+/** Used when an error has no API message, e.g. a file so large that the web server refuses it first. */
+function fallbackMessage(status: number): string {
+  return status === 413
+    ? 'Ce fichier dépasse la taille maximale de 10 Mo.'
+    : "Le document n'a pas pu être analysé. Réessayez.";
 }
