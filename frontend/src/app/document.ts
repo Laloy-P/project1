@@ -1,6 +1,17 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { Observable, map, tap } from 'rxjs';
+
+/**
+ * The backend answers `DOCUMENT_EXPIRED` (410) once a document's temporary files are deleted:
+ * after its Redacted Document was downloaded, or after 30 minutes without activity.
+ */
+export function isDocumentExpired(response: HttpErrorResponse): boolean {
+  return response.status === 410;
+}
+
+export const DOCUMENT_EXPIRED_MESSAGE =
+  'Ce document a expiré ou a déjà été téléchargé : déposez-le à nouveau.';
 
 export interface Page {
   number: number;
@@ -79,6 +90,16 @@ export class DocumentService {
       .pipe(tap((redaction) => this.redaction.set(redaction)));
   }
 
+  /**
+   * Downloads the Redacted Document and hands it to the browser as a file. The backend then deletes
+   * everything held for the document. Fetched rather than linked so that a 410 can be shown as a message.
+   */
+  downloadRedacted(documentId: string): Observable<void> {
+    return this.http
+      .get(`/api/documents/${documentId}/redacted`, { observe: 'response', responseType: 'blob' })
+      .pipe(map((response) => saveFile(response.body!, fileName(response))));
+  }
+
   /** Dismisses a Retained Detection, or restores a Dismissed one. */
   toggleDismissed(detectionId: string): void {
     this.dismissedIds.update((ids) => {
@@ -89,4 +110,24 @@ export class DocumentService {
       return next;
     });
   }
+}
+
+/** The name chosen by the backend (`contrat_caviarde.pdf`), from the Content-Disposition header. */
+function fileName(response: HttpResponse<Blob>): string {
+  const disposition = response.headers.get('Content-Disposition') ?? '';
+  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition);
+  if (encoded) {
+    return decodeURIComponent(encoded[1]);
+  }
+  return /filename="([^"]+)"/i.exec(disposition)?.[1] ?? 'document_caviarde.pdf';
+}
+
+function saveFile(content: Blob, name: string): void {
+  const url = URL.createObjectURL(content);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  // Revoked on the next tick, once the browser has started the download.
+  setTimeout(() => URL.revokeObjectURL(url));
 }

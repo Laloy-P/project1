@@ -5,10 +5,40 @@
         <h1>{{ doc.originalFileName }}</h1>
         <p class="meta">Vérifiez le document caviardé avant de le partager.</p>
       </div>
-      <a class="download" [href]="'/api/documents/' + doc.id + '/redacted'" download>
-        Télécharger le document caviardé
-      </a>
+      @switch (download()) {
+        @case ('done') {
+          <a class="download" routerLink="/">Caviarder un autre document</a>
+        }
+        @case ('expired') {
+          <a class="download" routerLink="/">Déposer à nouveau</a>
+        }
+        @default {
+          <button
+            type="button"
+            class="download"
+            [disabled]="download() === 'running'"
+            [attr.aria-busy]="download() === 'running'"
+            (click)="downloadRedacted(doc.id)"
+          >
+            Télécharger le document caviardé
+          </button>
+        }
+      }
     </div>
+
+    @switch (download()) {
+      @case ('done') {
+        <p class="notice" role="status">
+          Document téléchargé. L’original et tous les fichiers dérivés ont été supprimés du serveur.
+        </p>
+      }
+      @case ('expired') {
+        <p class="notice error" role="alert">{{ expiredMessage }}</p>
+      }
+      @case ('failed') {
+        <p class="notice error" role="alert">Le téléchargement a échoué. Réessayez.</p>
+      }
+    }
 
     <div class="columns-head" aria-hidden="true">
       <span>Original</span>
