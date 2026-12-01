@@ -85,13 +85,48 @@ class DetectionEngineTest {
         });
     }
 
+    @ParameterizedTest(name = "{0}")
+    @CsvSource(delimiter = '|', quoteCharacter = '"', textBlock = """
+            # reason                  | text                                  | type  | start | end | Partially Masked Value
+            phone with spaces         | Tél. 06 12 34 56 78 fin               | PHONE | 5     | 19  | •• •• •• •• 78
+            phone with dots           | Tél. 06.12.34.56.78 fin               | PHONE | 5     | 19  | ••.••.••.••.78
+            phone without separators  | Tél:0612345678.                       | PHONE | 4     | 14  | ••••••••78
+            phone with dashes         | Tél. 01-23-45-67-89 fin               | PHONE | 5     | 19  | ••-••-••-••-89
+            phone +33 with spaces     | (+33 6 12 34 56 78)                   | PHONE | 1     | 18  | +•• • •• •• •• 78
+            phone +33 no separators   | Tél +33612345678 fin                  | PHONE | 4     | 16  | +•••••••••78
+            phone +33 with dots       | +33.1.23.45.67.89                     | PHONE | 0     | 17  | +••.•.••.••.••.89
+            phone +33 with dashes     | Tél. +33-6-12-34-56-78.               | PHONE | 5     | 22  | +••-•-••-••-••-78
+            email                     | Écrire à jean@exemple.fr demain       | EMAIL | 9     | 24  | j•••@exemple.fr
+            email dotted local part   | Contact : jean.dupont@exemple.fr.     | EMAIL | 10    | 32  | j•••.••••••@exemple.fr
+            email with plus tag       | <jean+rh@exemple.fr>                  | EMAIL | 1     | 19  | j•••+••@exemple.fr
+            email with subdomain      | mailto:contact@mail.exemple.fr fin    | EMAIL | 7     | 30  | c••••••@mail.exemple.fr
+            email with hyphen domain  | (j_dupont@mon-exemple.fr)             | EMAIL | 1     | 24  | j_••••••@mon-exemple.fr
+            email mixed case, digits  | Mail Jean.Dupont42@Exemple.FR, merci  | EMAIL | 5     | 29  | J•••.••••••••@Exemple.FR
+            """)
+    void findsOnePatternOnlyDetection(String reason, String text, PersonalDataType type, int start, int end,
+                                      String partiallyMaskedValue) {
+        List<Detection> detections = engine.detect(text);
+
+        assertThat(detections).singleElement().satisfies(detection -> {
+            assertThat(detection.type()).isEqualTo(type);
+            assertThat(detection.start()).isEqualTo(start);
+            assertThat(detection.end()).isEqualTo(end);
+            assertThat(detection.value()).isEqualTo(text.substring(start, end));
+            assertThat(detection.validated()).isFalse();
+            assertThat(detection.partiallyMaskedValue()).isEqualTo(partiallyMaskedValue);
+        });
+    }
+
     /**
-     * Each text holds exactly two overlapping candidates that both pass their check; only the expected one is kept.
-     * Rule 1 (Validated beats Pattern-Only) needs a Pattern-Only type: its test comes with #5.
+     * Each text holds exactly two overlapping candidates (Validated ones passing their check); only the expected one is
+     * kept. In the rule 1 rows, the Pattern-Only candidate is the longer one.
      */
     @ParameterizedTest(name = "{0}")
     @CsvSource(delimiter = '|', textBlock = """
-            # reason                              | text                              | type  | start | end | Partially Masked Value
+            # reason                              | text                                   | type  | start | end | Partially Masked Value
+            Validated wins: card over longer phone| Tél. +33 6 12 34 56 41 11111111119 fin | CARD  | 20    | 34  | •• •••••••1119
+            Validated wins: card over longer email| Écrire à 4111111111111111@exemple.fr   | CARD  | 9     | 25  | ••••••••••••1111
+            Validated wins: NIR over longer email | Écrire à 185057800608491@exemple.fr    | NIR   | 9     | 24  | 1••••••••••••••
             longer wins: card over SIRET          | CB 42 123 456 789 00015 fin       | CARD  | 3     | 23  | •• ••• ••• ••• •0015
             longer wins: SIRET over card          | SIRET 0 4222222222222 fin         | SIRET | 6     | 21  | 0 42•••••••••22
             same length: SIRET beats card         | N° 90006 422222222 22 22 fin      | SIRET | 3     | 18  | 900•• •••••••22
@@ -149,6 +184,25 @@ class DetectionEngineTest {
             SIRET with dashes             | SIRET 123-456-789-00015 fin
             SIRET preceded by a letter    | SIRET A73200004200018 fin
             SIRET followed by a digit     | SIRET 123 456 789 000150 fin
+            phone starting with 00        | Tél. 00 12 34 56 78 fin
+            phone with 9 digits           | Tél. 06 12 34 56 7 fin
+            phone with 11 digits          | Tél. 06 12 34 56 789 fin
+            phone with mixed separators   | Tél. 06 12.34.56.78 fin
+            phone with two spaces in a row| Tél. 06  12 34 56 78 fin
+            phone grouped 3 by 3          | Tél. 061 234 567 8 fin
+            phone +33 then 0              | Tél +330612345678 fin
+            phone +32                     | Tél +32 6 12 34 56 78 fin
+            phone preceded by a letter    | Tél.x0612345678 fin
+            phone followed by a letter    | Tél. 0612345678h fin
+            phone +33 preceded by a letter| Tél a+33612345678 fin
+            email without a domain dot    | Mail jean@exemple fin
+            email with a 1-letter TLD     | Mail jean@exemple.f fin
+            email without a local part    | Mail @exemple.fr fin
+            email with an empty label     | Mail jean@.fr fin
+            email with two @              | Mail jean@@exemple.fr fin
+            email preceded by a letter    | Mail éjean@exemple.fr fin
+            email followed by a digit     | Mail jean@exemple.fr2 fin
+            email followed by a letter    | Mail jean@exemple.fré fin
             """)
     void reportsNothingFor(String reason, String text) {
         assertThat(engine.detect(text)).isEmpty();

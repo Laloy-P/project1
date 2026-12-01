@@ -15,6 +15,8 @@ final class RedactionLabel {
             case NIR -> "[NIR]";
             case CARD -> "[CARTE]";
             case SIRET -> "[SIRET]";
+            case EMAIL -> "[EMAIL]";
+            case PHONE ->"[TÉLÉPHONE]";
         };
     }
 }
