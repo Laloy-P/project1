@@ -11,19 +11,28 @@ import java.util.regex.Pattern;
  * Partially Masked Value is built.
  *
  * @param shapes patterns tried at every token start; each must match a whole token on its own
- * @param check  run on the value with its separators removed; a match failing it is dropped. Absent for a
- *               Pattern-Only type, whose every match is a Pattern-Only Detection
- * @param mask   builds the Partially Masked Value from the raw value
+ * @param check            run on the value with its separators removed; a match passing it is Validated. Absent for
+ *                         a Pattern-Only type, whose every match is a Pattern-Only Detection
+ * @param keepsFailedCheck whether a match failing the check is still kept, as a Pattern-Only Detection (ADR 0003),
+ *                         rather than dropped
+ * @param mask             builds the Partially Masked Value from the raw value
  */
 record Recogniser(PersonalDataType type, List<Pattern> shapes, Optional<Predicate<String>> check,
-                  UnaryOperator<String> mask) {
+                  boolean keepsFailedCheck, UnaryOperator<String> mask) {
 
+    /** A match failing the check is dropped. */
     static Recogniser validated(PersonalDataType type, List<Pattern> shapes, Predicate<String> check,
                                 UnaryOperator<String> mask) {
-        return new Recogniser(type, shapes, Optional.of(check), mask);
+        return new Recogniser(type, shapes, Optional.of(check), false, mask);
+    }
+
+    /** A match passing the check is Validated; one failing it is still kept, as Pattern-Only. */
+    static Recogniser validatedElsePatternOnly(PersonalDataType type, List<Pattern> shapes, Predicate<String> check,
+                                               UnaryOperator<String> mask) {
+        return new Recogniser(type, shapes, Optional.of(check), true, mask);
     }
 
     static Recogniser patternOnly(PersonalDataType type, List<Pattern> shapes, UnaryOperator<String> mask) {
-        return new Recogniser(type, shapes, Optional.empty(), mask);
+        return new Recogniser(type, shapes, Optional.empty(), false, mask);
     }
 }

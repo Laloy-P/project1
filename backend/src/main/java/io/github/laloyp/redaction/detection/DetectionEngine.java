@@ -4,9 +4,12 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Finds Detections in the text of one page. Knows nothing about PDFs, HTTP or storage.
@@ -16,11 +19,32 @@ public class DetectionEngine {
     /** A match must not be followed by a letter or digit; the start is checked by {@link #isTokenStart}. */
     private static final String NOT_BEFORE_TOKEN = "(?![\\p{L}\\p{N}])";
 
-    /** Country code, check digits, then the BBAN either in one block or in groups of four separated by a space. */
-    private static final Recogniser IBAN = Recogniser.validated(PersonalDataType.IBAN,
-            List.of(Pattern.compile("[A-Z]{2}\\d{2}(?:[A-Z0-9]{11,30}|(?: [A-Z0-9]{4}){2,7}(?: [A-Z0-9]{1,4})?)"
-                    + NOT_BEFORE_TOKEN)),
-            iban -> iban.length() >= 15 && iban.length() <= 34 && passesMod97(iban),
+    /** Country codes that issue IBANs, from the SWIFT IBAN Registry. */
+    private static final Set<String> IBAN_COUNTRIES = Set.of(
+            "AD", "AE", "AL", "AT", "AZ", "BA", "BE", "BG", "BH", "BI", "BR", "BY", "CH", "CR", "CY", "CZ", "DE", "DJ",
+            "DK", "DO", "EE", "EG", "ES", "FI", "FK", "FO", "FR", "GB", "GE", "GI", "GL", "GR", "GT", "HN", "HR", "HU",
+            "IE", "IL", "IQ", "IS", "IT", "JO", "KW", "KZ", "LB", "LC", "LI", "LT", "LU", "LV", "LY", "MC", "MD", "ME",
+            "MK", "MN", "MR", "MT", "MU", "NI", "NL", "NO", "OM", "PK", "PL", "PS", "PT", "QA", "RO", "RS", "RU", "SA",
+            "SC", "SD", "SE", "SI", "SK", "SM", "SO", "ST", "SV", "TL", "TN", "TR", "UA", "VA", "VG", "XK", "YE");
+
+    /** An IBAN-issuing country code, then the two check digits. */
+    private static final String IBAN_START = "(?:" + String.join("|", new TreeSet<>(IBAN_COUNTRIES)) + ")\\d{2}";
+
+    /**
+     * IBAN-issuing country code, check digits, then the BBAN either in one block or in groups of four separated by a
+     * space; 15 to 34 characters without the spaces. One grouped shape per length, so that an IBAN followed by another
+     * short group is still found when the longer run fails mod-97. Failing mod-97 gives a Pattern-Only Detection
+     * (ADR 0003).
+     */
+    private static final Recogniser IBAN = Recogniser.validatedElsePatternOnly(PersonalDataType.IBAN,
+            Stream.concat(
+                    Stream.of(Pattern.compile(IBAN_START + "[A-Z0-9]{11,30}" + NOT_BEFORE_TOKEN)),
+                    IntStream.rangeClosed(15, 34).mapToObj(length -> Pattern.compile(
+                            IBAN_START + "(?: [A-Z0-9]{4}){" + (length - 4) / 4 + "}"
+                                    + ((length - 4) % 4 == 0 ? "" : " [A-Z0-9]{" + (length - 4) % 4 + "}")
+                                    + NOT_BEFORE_TOKEN)))
+                    .toList(),
+            DetectionEngine::passesMod97,
             value -> PartiallyMaskedValue.keeping(value, 4, 4));
 
     /** Sex, year, month, department (may be 2A or 2B), commune, order number, key; a space may follow any character. */
@@ -100,8 +124,8 @@ public class DetectionEngine {
                         continue;
                     }
                     String value = matcher.group();
-                    boolean validated = recogniser.check().isPresent();
-                    if (validated && !recogniser.check().get().test(compact(value))) {
+                    boolean validated = recogniser.check().map(check -> check.test(compact(value))).orElse(false);
+                    if (recogniser.check().isPresent() && !validated && !recogniser.keepsFailedCheck()) {
                         continue;
                     }
                     detections.add(new Detection(recogniser.type(), start, matcher.end(), value, validated,
