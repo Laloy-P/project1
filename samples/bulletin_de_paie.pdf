@@ -1,0 +1,118 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [7 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Title (Bulletin de paie) /Producer (samples/generate.py) >>
+endobj
+6 0 obj
+<< /Length 4189 >>
+stream
+BT /F2 18 Tf 40.00 792.00 Td (BULLETIN DE PAIE) Tj ET
+BT /F1 9 Tf 40.00 774.00 Td (P\351riode du 01/10/2026 au 31/10/2026   \267   Paiement le 30/10/2026) Tj ET
+0.5 w 40 667 250 90 re S
+BT /F2 10 Tf 50.00 740.00 Td (ATELIERS NUM\311RIQUES DU LAC) Tj ET
+BT /F1 9 Tf 50.00 725.00 Td (8 quai des Tisserands) Tj ET
+BT /F1 9 Tf 50.00 713.00 Td (69002 Lyon) Tj ET
+BT /F1 9 Tf 50.00 701.00 Td (SIRET : 812 453 678 00045) Tj ET
+BT /F1 9 Tf 50.00 689.00 Td (Code NAF : 6201Z) Tj ET
+BT /F1 9 Tf 50.00 677.00 Td (Service paie : paie@exemple.fr) Tj ET
+0.5 w 305 667 250 90 re S
+BT /F2 10 Tf 315.00 740.00 Td (Camille ROUSSEL) Tj ET
+BT /F1 9 Tf 315.00 725.00 Td (14 rue des Glycines) Tj ET
+BT /F1 9 Tf 315.00 713.00 Td (69007 Lyon) Tj ET
+BT /F1 9 Tf 315.00 701.00 Td (N\260 de s\351curit\351 sociale : 2 91 04 69 383 127 67) Tj ET
+BT /F1 9 Tf 315.00 689.00 Td (Emploi : D\351veloppeuse senior   \267   Statut : cadre) Tj ET
+BT /F1 9 Tf 315.00 677.00 Td (Entr\351e le 02/05/2022   \267   Matricule : A-0417) Tj ET
+0.88 g 40 633 515 18 re f 0 g
+BT /F2 9 Tf 46.00 638.00 Td (Rubrique) Tj ET
+BT /F2 9 Tf 319.98 638.00 Td (Base) Tj ET
+BT /F2 9 Tf 399.98 638.00 Td (Taux) Tj ET
+BT /F2 9 Tf 513.97 638.00 Td (Montant) Tj ET
+BT /F1 9 Tf 46.00 617.00 Td (Salaire de base) Tj ET
+BT /F1 9 Tf 312.48 617.00 Td (151,67) Tj ET
+BT /F1 9 Tf 387.47 617.00 Td (26,3700) Tj ET
+BT /F1 9 Tf 513.97 617.00 Td (3 999,54) Tj ET
+0.5 w 40 612 m 555 612 l S
+BT /F1 9 Tf 46.00 599.00 Td (Prime d'anciennet\351) Tj ET
+BT /F1 9 Tf 340.00 599.00 Td () Tj ET
+BT /F1 9 Tf 420.00 599.00 Td () Tj ET
+BT /F1 9 Tf 521.48 599.00 Td (120,00) Tj ET
+0.5 w 40 594 m 555 594 l S
+BT /F2 9 Tf 46.00 581.00 Td (Salaire brut) Tj ET
+BT /F1 9 Tf 340.00 581.00 Td () Tj ET
+BT /F1 9 Tf 420.00 581.00 Td () Tj ET
+BT /F2 9 Tf 513.97 581.00 Td (4 119,54) Tj ET
+0.5 w 40 576 m 555 576 l S
+BT /F1 9 Tf 46.00 563.00 Td (Sant\351 - compl\351mentaire) Tj ET
+BT /F1 9 Tf 304.97 563.00 Td (4 119,54) Tj ET
+BT /F1 9 Tf 392.48 563.00 Td (1,2500) Tj ET
+BT /F1 9 Tf 523.49 563.00 Td (-51,49) Tj ET
+0.5 w 40 558 m 555 558 l S
+BT /F1 9 Tf 46.00 545.00 Td (Retraite compl\351mentaire T1) Tj ET
+BT /F1 9 Tf 304.97 545.00 Td (3 925,00) Tj ET
+BT /F1 9 Tf 392.48 545.00 Td (4,0100) Tj ET
+BT /F1 9 Tf 518.48 545.00 Td (-157,39) Tj ET
+0.5 w 40 540 m 555 540 l S
+BT /F1 9 Tf 46.00 527.00 Td (Assurance ch\364mage) Tj ET
+BT /F1 9 Tf 304.97 527.00 Td (4 119,54) Tj ET
+BT /F1 9 Tf 392.48 527.00 Td (0,0000) Tj ET
+BT /F1 9 Tf 531.49 527.00 Td (0,00) Tj ET
+0.5 w 40 522 m 555 522 l S
+BT /F1 9 Tf 46.00 509.00 Td (CSG d\351ductible) Tj ET
+BT /F1 9 Tf 304.97 509.00 Td (4 048,20) Tj ET
+BT /F1 9 Tf 392.48 509.00 Td (6,8000) Tj ET
+BT /F1 9 Tf 518.48 509.00 Td (-275,28) Tj ET
+0.5 w 40 504 m 555 504 l S
+BT /F1 9 Tf 46.00 491.00 Td (CSG/CRDS non d\351ductible) Tj ET
+BT /F1 9 Tf 304.97 491.00 Td (4 048,20) Tj ET
+BT /F1 9 Tf 392.48 491.00 Td (2,9000) Tj ET
+BT /F1 9 Tf 518.48 491.00 Td (-117,40) Tj ET
+0.5 w 40 486 m 555 486 l S
+BT /F1 9 Tf 46.00 473.00 Td (Titres-restaurant \(part salariale\)) Tj ET
+BT /F1 9 Tf 329.99 473.00 Td (20) Tj ET
+BT /F1 9 Tf 392.48 473.00 Td (4,5000) Tj ET
+BT /F1 9 Tf 523.49 473.00 Td (-90,00) Tj ET
+0.5 w 40 468 m 555 468 l S
+0.88 g 330 437 225 24 re f 0 g
+BT /F2 11 Tf 340.00 445.00 Td (NET \300 PAYER) Tj ET
+BT /F2 11 Tf 497.01 445.00 Td (3 427,98 \200) Tj ET
+BT /F2 10 Tf 40.00 400.00 Td (Paiement par virement) Tj ET
+BT /F1 9 Tf 40.00 384.00 Td (Titulaire : Camille ROUSSEL) Tj ET
+BT /F1 9 Tf 40.00 371.00 Td (IBAN : FR76 3000 4018 4700 0123 4567 882) Tj ET
+BT /F1 9 Tf 40.00 358.00 Td (Net imposable : 3 783,44 \200   \267   Pr\351l\350vement \340 la source \(taux 7,9 %\) : -298,89 \200) Tj ET
+BT /F2 10 Tf 40.00 320.00 Td (Une question sur votre bulletin ?) Tj ET
+BT /F1 9 Tf 40.00 304.00 Td (\311crivez \340 paie@exemple.fr ou appelez le 01 99 00 27 45 \(du lundi au vendredi, 9 h - 17 h\).) Tj ET
+BT /F1 9 Tf 40.00 291.00 Td (Coordonn\351es de la salari\351e connues du service : camille.roussel@exemple.fr, 06 39 98 41 27.) Tj ET
+BT /F1 8 Tf 40.00 40.00 Td (Document fictif g\351n\351r\351 pour la d\351monstration : aucune donn\351e r\351elle.) Tj ET
+BT /F1 8 Tf 40.00 28.00 Td (Conservez ce bulletin de paie sans limitation de dur\351e.) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000000320 00000 n 
+0000000399 00000 n 
+0000004640 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R /Info 5 0 R >>
+startxref
+4776
+%%EOF
