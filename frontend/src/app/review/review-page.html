@@ -112,15 +112,19 @@
       }
 
       <div class="panel-footer">
-        <button
-          type="button"
-          class="redact"
-          [disabled]="redacting()"
-          [attr.aria-busy]="redacting()"
-          (click)="redact(doc.id)"
-        >
-          {{ redacting() ? 'Caviardage en cours…' : 'Caviarder' }}
-        </button>
+        @if (expired()) {
+          <a class="redact" routerLink="/">Déposer à nouveau</a>
+        } @else {
+          <button
+            type="button"
+            class="redact"
+            [disabled]="redacting()"
+            [attr.aria-busy]="redacting()"
+            (click)="redact(doc.id)"
+          >
+            {{ redacting() ? 'Caviardage en cours…' : 'Caviarder' }}
+          </button>
+        }
         @if (redactionError(); as message) {
           <p class="hint error" role="alert">{{ message }}</p>
         }

@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Import;
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import({PostgresContainerConfiguration.class, Api.class})
+@Import({PostgresContainerConfiguration.class, Api.class, MutableClock.Configuration.class,
+        TemporaryStorageConfiguration.class})
 public @interface ApiTest {
 }

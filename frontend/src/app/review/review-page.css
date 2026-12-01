@@ -284,6 +284,13 @@
   cursor: pointer;
 }
 
+/* "Déposer à nouveau", once the document has expired. */
+a.redact {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+}
+
 .redact:disabled {
   opacity: 0.5;
   cursor: progress;

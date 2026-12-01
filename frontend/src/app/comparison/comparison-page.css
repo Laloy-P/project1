@@ -20,16 +20,36 @@ h1 {
 
 .download {
   padding: 0.6rem 1.2rem;
+  border: none;
   border-radius: 6px;
   background: var(--accent);
   color: #fff;
+  font: inherit;
   font-weight: 600;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .download:hover,
 .download:focus-visible {
   filter: brightness(1.1);
+}
+
+.download:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.notice {
+  margin: -0.75rem 0 1.5rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 6px;
+  background: var(--accent-soft);
+}
+
+.notice.error {
+  background: var(--error-soft);
+  color: var(--error);
 }
 
 .columns-head,

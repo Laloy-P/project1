@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
-/** Web layer: maps upload and Redaction refusals to error responses with a stable code and a French message. */
+/** Web layer: maps upload, Redaction and expiry refusals to error responses with a stable code and a French message. */
 @RestControllerAdvice
 class UploadRefusalHandler {
 
@@ -32,6 +32,12 @@ class UploadRefusalHandler {
     ResponseEntity<ErrorResponse> alreadyRedacted() {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse("ALREADY_REDACTED",
                 "Ce document a déjà été caviardé. Déposez-le à nouveau pour recommencer.", null));
+    }
+
+    @ExceptionHandler(DocumentExpired.class)
+    ResponseEntity<ErrorResponse> documentExpired() {
+        return ResponseEntity.status(HttpStatus.GONE).body(new ErrorResponse("DOCUMENT_EXPIRED",
+                "Ce document a expiré ou a déjà été téléchargé : déposez-le à nouveau.", null));
     }
 
     private static ResponseEntity<ErrorResponse> error(HttpStatus status, UploadRefused refusal, String message) {

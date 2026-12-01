@@ -65,16 +65,23 @@ public class DocumentController {
         return ResponseEntity.of(store.redactedPageRender(id, number));
     }
 
-    /** Downloads the Redacted Document. Deleting everything afterwards comes with issue #9. */
+    /**
+     * Downloads the Redacted Document, then deletes everything held for the document (ADR 0001).
+     * The PDF is read fully into memory first, so the response does not depend on the deleted files.
+     */
     @GetMapping(value = "/{id}/redacted", produces = MediaType.APPLICATION_PDF_VALUE)
     public ResponseEntity<byte[]> redactedDocument(@PathVariable UUID id) {
-        return store.analysis(id)
+        ResponseEntity<byte[]> response = store.analysis(id)
                 .flatMap(document -> store.redactedDocument(id).map(pdf -> ResponseEntity.ok()
                         .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
                                 .filename(redactedFileName(document.originalFileName()), StandardCharsets.UTF_8)
                                 .build().toString())
                         .body(pdf)))
                 .orElse(ResponseEntity.notFound().build());
+        if (response.getStatusCode().is2xxSuccessful()) {
+            store.delete(id);
+        }
+        return response;
     }
 
     /** {@code contrat.pdf} becomes {@code contrat_caviarde.pdf}. */

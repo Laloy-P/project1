@@ -1,7 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Detection, DocumentService, PersonalDataType } from '../document';
+import {
+  DOCUMENT_EXPIRED_MESSAGE,
+  Detection,
+  DocumentService,
+  PersonalDataType,
+  isDocumentExpired,
+} from '../document';
 import { PERSONAL_DATA_TYPES } from '../personal-data-types';
 
 @Component({
@@ -20,6 +26,8 @@ export class ReviewPage {
 
   protected readonly redacting = signal(false);
   protected readonly redactionError = signal<string | null>(null);
+  /** The backend deleted the document (DOCUMENT_EXPIRED): it must be uploaded again. */
+  protected readonly expired = signal(false);
 
   /** The Detection last picked in the list or on a page, outlined in both places. */
   protected readonly highlightedId = signal<string | null>(null);
@@ -89,8 +97,11 @@ export class ReviewPage {
       next: () => this.router.navigate(['/comparaison']),
       error: (response: HttpErrorResponse) => {
         this.redacting.set(false);
+        this.expired.set(isDocumentExpired(response));
         this.redactionError.set(
-          response.error?.message ?? 'Le caviardage a échoué. Réessayez.',
+          this.expired()
+            ? DOCUMENT_EXPIRED_MESSAGE
+            : (response.error?.message ?? 'Le caviardage a échoué. Réessayez.'),
         );
       },
     });
