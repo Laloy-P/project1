@@ -1,0 +1,30 @@
+.meta {
+  color: var(--muted);
+}
+
+.pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.page {
+  margin: 0;
+  width: 100%;
+  max-width: 50rem;
+}
+
+.page img {
+  display: block;
+  width: 100%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+}
+
+.page figcaption {
+  margin-top: 0.4rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+}

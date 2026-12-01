@@ -1,0 +1,19 @@
+@if (document(); as doc) {
+  <h1>{{ doc.originalFileName }}</h1>
+  <p class="meta">{{ doc.pages.length }} page(s)</p>
+
+  <div class="pages">
+    @for (page of doc.pages; track page.number) {
+      <figure class="page">
+        <img
+          [src]="page.imageUrl"
+          [alt]="'Page ' + page.number"
+          [style.aspect-ratio]="page.width + ' / ' + page.height"
+        />
+        <figcaption>Page {{ page.number }}</figcaption>
+      </figure>
+    }
+  </div>
+} @else {
+  <p>Aucun document en cours. <a routerLink="/">Déposer un document</a></p>
+}

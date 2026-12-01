@@ -1,0 +1,36 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
+import { Observable, tap } from 'rxjs';
+
+export interface Page {
+  number: number;
+  /** Width in PDF points. */
+  width: number;
+  /** Height in PDF points. */
+  height: number;
+  imageUrl: string;
+}
+
+export interface UploadedDocument {
+  id: string;
+  originalFileName: string;
+  expiresAt: string;
+  pages: Page[];
+  detections: unknown[];
+}
+
+/** Talks to the documents API and keeps the document currently being processed. */
+@Injectable({ providedIn: 'root' })
+export class DocumentService {
+  private readonly http = inject(HttpClient);
+
+  readonly current = signal<UploadedDocument | null>(null);
+
+  upload(file: File): Observable<UploadedDocument> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.http
+      .post<UploadedDocument>('/api/documents', form)
+      .pipe(tap((document) => this.current.set(document)));
+  }
+}
