@@ -70,6 +70,8 @@ class DetectionEngineTest {
             card then other digits    | CB 4111 1111 1111 1111 22 fin         | CARD  | 3     | 22  | •••• •••• •••• 1111
             SIRET                     | SIRET 73200004200018 fin              | SIRET | 6     | 20  | 732•••••••••18
             SIRET spaced              | SIRET : 123 456 789 00015.            | SIRET | 8     | 25  | 123 ••• ••• •••15
+            IBAN Germany grouped      | Virement DE89 3704 0044 0532 0130 00 fin | IBAN | 9  | 36  | DE89 •••• •••• •••• ••30 00
+            IBAN Belgium              | IBAN BE68539007547034 fin             | IBAN  | 5     | 21  | BE68••••••••7034
             """)
     void findsOneValidatedDetection(String reason, String text, PersonalDataType type, int start, int end,
                                     String partiallyMaskedValue) {
@@ -102,6 +104,8 @@ class DetectionEngineTest {
             email with subdomain      | mailto:contact@mail.exemple.fr fin    | EMAIL | 7     | 30  | c••••••@mail.exemple.fr
             email with hyphen domain  | (j_dupont@mon-exemple.fr)             | EMAIL | 1     | 24  | j_••••••@mon-exemple.fr
             email mixed case, digits  | Mail Jean.Dupont42@Exemple.FR, merci  | EMAIL | 5     | 29  | J•••.••••••••@Exemple.FR
+            IBAN failing mod-97       | IBAN FR7730001007941234567890185 fin  | IBAN  | 5     | 32  | FR77•••••••••••••••••••0185
+            reference, IBAN country   | Facture FR2024000123456 fin           | IBAN  | 8     | 23  | FR20•••••••3456
             """)
     void findsOnePatternOnlyDetection(String reason, String text, PersonalDataType type, int start, int end,
                                       String partiallyMaskedValue) {
@@ -118,8 +122,8 @@ class DetectionEngineTest {
     }
 
     /**
-     * Each text holds exactly two overlapping candidates (Validated ones passing their check); only the expected one is
-     * kept. In the rule 1 rows, the Pattern-Only candidate is the longer one.
+     * Each text holds overlapping candidates (Validated ones passing their check); only the expected one is kept. In
+     * the rule 1 rows, the Pattern-Only candidate is the longer one; a failing IBAN is Pattern-Only (ADR 0003).
      */
     @ParameterizedTest(name = "{0}")
     @CsvSource(delimiter = '|', textBlock = """
@@ -127,6 +131,10 @@ class DetectionEngineTest {
             Validated wins: card over longer phone| Tél. +33 6 12 34 56 41 11111111119 fin | CARD  | 20    | 34  | •• •••••••1119
             Validated wins: card over longer email| Écrire à 4111111111111111@exemple.fr   | CARD  | 9     | 25  | ••••••••••••1111
             Validated wins: NIR over longer email | Écrire à 185057800608491@exemple.fr    | NIR   | 9     | 24  | 1••••••••••••••
+            Validated wins: IBAN over longer failing IBAN | RIB BE68 5390 0754 7034 2024 fin | IBAN | 4 | 23 | BE68 •••• •••• 7034
+            Validated wins: card over failing IBAN  | Réf FR12 4111 1111 1111 1111 fin  | CARD  | 9     | 28  | •••• •••• •••• 1111
+            Validated wins: SIRET over failing IBAN | Réf FR12 7320 0004 2000 18 fin    | SIRET | 9     | 26  | 732• •••• •••• 18
+            Validated wins: NIR over failing IBAN   | Réf FR12 1850 5780 0608 491 fin   | NIR   | 9     | 27  | 1••• •••• •••• •••
             longer wins: card over SIRET          | CB 42 123 456 789 00015 fin       | CARD  | 3     | 23  | •• ••• ••• ••• •0015
             longer wins: SIRET over card          | SIRET 0 4222222222222 fin         | SIRET | 6     | 21  | 0 42•••••••••22
             same length: SIRET beats card         | N° 90006 422222222 22 22 fin      | SIRET | 3     | 18  | 900•• •••••••22
@@ -151,11 +159,31 @@ class DetectionEngineTest {
                         tuple(PersonalDataType.SIRET, 57, 71));
     }
 
+    @Test
+    void keepsTheFailingIbanBeforeTheValidatedCardItRunsInto() {
+        String text = "BE69 5390 0754 7034 4111 1111 1111 1111 fin";
+
+        List<Detection> detections = engine.detect(text);
+
+        assertThat(detections)
+                .extracting(Detection::type, Detection::start, Detection::end, Detection::validated)
+                .containsExactly(
+                        tuple(PersonalDataType.IBAN, 0, 19, false),
+                        tuple(PersonalDataType.CARD, 20, 39, true));
+    }
+
     @ParameterizedTest(name = "{0}")
     @CsvSource(delimiter = '|', textBlock = """
-            wrong mod-97 check digits  | IBAN FR7730001007941234567890185 fin
             too short, passes mod-97      | IBAN FR221234567890 fin
             too long, passes mod-97       | IBAN FR741234567890123456789012345678901 fin
+            too short, fails mod-97       | IBAN FR121234567890 fin
+            too short grouped, fails mod-97 | IBAN FR12 3456 7890 12 fin
+            too long, fails mod-97        | IBAN FR121234567890123456789012345678901 fin
+            IBAN in lowercase             | iban fr7730001007941234567890185 fin
+            invoice number, no IBAN country | Facture FA2024000123456 fin
+            ticket number, no IBAN country  | Ticket IN20240001234567 fin
+            product code, no IBAN country   | Article AB12CDEFGHIJKLM fin
+            grouped text, no IBAN country   | Code AB12 TEST CODE DEMO fin
             preceded by a letter          | refABFR7630001007941234567890185 fin
             followed by a letter          | FR7630001007941234567890185abc fin
             preceded by a digit           | 9FR7630001007941234567890185 fin

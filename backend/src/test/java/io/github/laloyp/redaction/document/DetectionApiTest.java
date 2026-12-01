@@ -48,6 +48,20 @@ class DetectionApiTest {
     }
 
     @Test
+    void uploadReturnsAnIbanFailingModulo97AsNotValidated() {
+        // Synthetic IBAN with wrong check digits (fails mod-97): a Pattern-Only Detection (ADR 0003).
+        byte[] pdf = SyntheticPdf.builder().page("IBAN : FR7730001007941234567890185").build();
+
+        JsonNode body = api.upload("rib.pdf", pdf).getBody();
+
+        assertThat(body.get("detections")).singleElement().satisfies(detection -> {
+            assertThat(detection.get("type").asText()).isEqualTo("IBAN");
+            assertThat(detection.get("validated").asBoolean()).isFalse();
+            assertThat(detection.get("partiallyMaskedValue").asText()).isEqualTo("FR77•••••••••••••••••••0185");
+        });
+    }
+
+    @Test
     void theFullValueNeverAppearsInTheResponse() {
         byte[] pdf = SyntheticPdf.builder().page("IBAN : " + IBAN).build();
 
