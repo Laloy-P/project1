@@ -11,12 +11,31 @@ export interface Page {
   imageUrl: string;
 }
 
+export type PersonalDataType = 'IBAN';
+
+/** Position on the page as fractions (0 to 1) of its width and height, from the top-left corner. */
+export interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface Detection {
+  id: string;
+  type: PersonalDataType;
+  pageNumber: number;
+  box: Box;
+  partiallyMaskedValue: string;
+  validated: boolean;
+}
+
 export interface UploadedDocument {
   id: string;
   originalFileName: string;
   expiresAt: string;
   pages: Page[];
-  detections: unknown[];
+  detections: Detection[];
 }
 
 /** Talks to the documents API and keeps the document currently being processed. */

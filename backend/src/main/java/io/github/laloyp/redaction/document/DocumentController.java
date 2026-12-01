@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import io.github.laloyp.redaction.detection.PersonalDataType;
+
 @RestController
 @RequestMapping("/api/documents")
 public class DocumentController {
@@ -41,18 +43,31 @@ public class DocumentController {
     }
 
     public record DocumentResponse(UUID id, String originalFileName, Instant expiresAt,
-                                   List<PageResponse> pages, List<Object> detections) {
+                                   List<PageResponse> pages, List<DetectionResponse> detections) {
 
         static DocumentResponse from(PdfDocuments.UploadedDocument document) {
             List<PageResponse> pages = document.pages().stream()
                     .map(page -> new PageResponse(page.number(), page.width(), page.height(),
                             "/api/documents/" + document.id() + "/pages/" + page.number()))
                     .toList();
+            List<DetectionResponse> detections = document.detections().stream()
+                    .map(DetectionResponse::from)
+                    .toList();
             return new DocumentResponse(document.id(), document.originalFileName(), document.expiresAt(),
-                    pages, List.of());
+                    pages, detections);
         }
     }
 
     public record PageResponse(int number, float width, float height, String imageUrl) {
+    }
+
+    /** Never carries the raw value: only the Partially Masked Value leaves the server (ADR 0001). */
+    public record DetectionResponse(UUID id, PersonalDataType type, int pageNumber, Box box,
+                                    String partiallyMaskedValue, boolean validated) {
+
+        static DetectionResponse from(LocatedDetection located) {
+            return new DetectionResponse(located.id(), located.detection().type(), located.pageNumber(),
+                    located.box(), located.detection().partiallyMaskedValue(), located.detection().validated());
+        }
     }
 }

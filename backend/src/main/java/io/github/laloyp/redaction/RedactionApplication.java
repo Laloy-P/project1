@@ -7,6 +7,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.context.annotation.Bean;
 
+import io.github.laloyp.redaction.detection.DetectionEngine;
+
 @SpringBootApplication
 @ConfigurationPropertiesScan
 public class RedactionApplication {
@@ -18,5 +20,10 @@ public class RedactionApplication {
     @Bean
     Clock clock() {
         return Clock.systemUTC();
+    }
+
+    @Bean
+    DetectionEngine detectionEngine() {
+        return new DetectionEngine();
     }
 }
