@@ -19,7 +19,7 @@ A Detection whose value passes its type's mathematical check (mod-97, NIR key, L
 _Avoid_: Confirmed, certain
 
 **Pattern-Only Detection**:
-A Detection that matches the expected shape but has no mathematical check available (email, phone).
+A Detection that matches the expected shape but is not confirmed by a mathematical check: either none exists (email, phone), or the value fails it (an IBAN failing mod-97, see ADR 0003).
 _Avoid_: Unverified, guess
 
 ### Review
