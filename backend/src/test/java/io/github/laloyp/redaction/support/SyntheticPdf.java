@@ -10,6 +10,8 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.encryption.AccessPermission;
+import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 
@@ -17,6 +19,7 @@ import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 public final class SyntheticPdf {
 
     private final List<PageSpec> pages = new ArrayList<>();
+    private String userPassword;
 
     private SyntheticPdf() {
     }
@@ -32,6 +35,12 @@ public final class SyntheticPdf {
 
     public SyntheticPdf page(String... lines) {
         return page(PDRectangle.A4, lines);
+    }
+
+    /** Encrypts the document so that it cannot be opened without this password. */
+    public SyntheticPdf passwordProtected(String password) {
+        this.userPassword = password;
+        return this;
     }
 
     public byte[] build() {
@@ -51,6 +60,10 @@ public final class SyntheticPdf {
                     }
                     content.endText();
                 }
+            }
+            if (userPassword != null) {
+                document.protect(new StandardProtectionPolicy("owner-" + userPassword, userPassword,
+                        new AccessPermission()));
             }
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             document.save(out);

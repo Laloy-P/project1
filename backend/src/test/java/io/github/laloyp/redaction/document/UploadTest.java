@@ -53,7 +53,10 @@ class UploadTest {
 
     @Test
     void eachPageCanBeFetchedAsAPngImage() {
-        byte[] pdf = SyntheticPdf.builder().page("Une page.").page("Une autre page.").build();
+        byte[] pdf = SyntheticPdf.builder()
+                .page("Une page du document de test.")
+                .page("Une autre page du document de test.")
+                .build();
         JsonNode pages = api.upload("doc.pdf", pdf).getBody().get("pages");
 
         for (JsonNode page : pages) {
@@ -67,7 +70,7 @@ class UploadTest {
 
     @Test
     void aPageThatDoesNotExistIsNotFound() {
-        JsonNode body = api.upload("doc.pdf", SyntheticPdf.builder().page("Une page.").build()).getBody();
+        JsonNode body = api.upload("doc.pdf", SyntheticPdf.builder().page("Une page du document de test.").build()).getBody();
 
         ResponseEntity<byte[]> image = api.get("/api/documents/" + body.get("id").asText() + "/pages/2");
 
@@ -76,7 +79,7 @@ class UploadTest {
 
     @Test
     void uploadingStoresNothingInTheDatabase() {
-        api.upload("doc.pdf", SyntheticPdf.builder().page("Une page.").build());
+        api.upload("doc.pdf", SyntheticPdf.builder().page("Une page du document de test.").build());
 
         assertThat(jdbc.queryForObject("SELECT count(*) FROM redaction_report", Integer.class)).isZero();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM report_detection", Integer.class)).isZero();
